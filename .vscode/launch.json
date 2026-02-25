@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Portfolio System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    margin: 0;
+    color: #333;
+}
+.container {
+    width: 400px;
+    margin: 60px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+h1 {
+    text-align: center;
+    color: white;
+    margin-top: 20px;
+}
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+button {
+    background: #667eea;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+button:hover {
+    background: #5a67d8;
+}
+.link {
+    text-align: center;
+    cursor: pointer;
+    color: blue;
+}
+.hidden {
+    display: none;
+}
+.dashboard {
+    width: 600px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎓 Welcome to Student Portfolio System</h1>
+
+<!-- LOGIN -->
+<div id="loginBox" class="container">
+    <h2>Login</h2>
+    <input id="loginEmail" placeholder="Email">
+    <input id="loginPassword" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p class="link" onclick="showSignup()">Create account</p>
+</div>
+
+<!-- SIGNUP -->
+<div id="signupBox" class="container hidden">
+    <h2>Signup</h2>
+    <input id="signupName" placeholder="Name">
+    <input id="signupEmail" placeholder="Email">
+    <input id="signupPassword" type="password" placeholder="Password">
+    
+    <select id="signupRole">
+        <option value="USER">Student</option>
+        <option value="ADMIN">Admin</option>
+    </select>
+
+    <button onclick="signup()">Signup</button>
+    <p class="link" onclick="showLogin()">Back to Login</p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="dashboard hidden">
+    <h2>Dashboard</h2>
+    <p id="welcomeUser"></p>
+
+    <h3>📤 Upload Project</h3>
+    <input id="projectTitle" placeholder="Project Title">
+    <button onclick="uploadProject()">Upload</button>
+
+    <h3>👤 Profile</h3>
+    <p id="profileInfo"></p>
+
+    <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+const API = "http://localhost:8081";
+
+function showSignup(){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("signupBox").classList.remove("hidden");
+}
+function showLogin(){
+    document.getElementById("signupBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+}
+
+// ✅ SIGNUP
+function signup(){
+    fetch(API + "/auth/signup", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            name: document.getElementById("signupName").value,
+            email: document.getElementById("signupEmail").value,
+            password: document.getElementById("signupPassword").value,
+            role: document.getElementById("signupRole").value
+        })
+    })
+    .then(r=>r.text())
+    .then(msg=>{
+        alert("Signup success!");
+        showLogin();
+    })
+    .catch(()=>alert("Signup failed"));
+}
+
+// ✅ LOGIN
+function login(){
+    fetch(API + "/auth/login", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            email: document.getElementById("loginEmail").value,
+            password: document.getElementById("loginPassword").value
+        })
+    })
+    .then(r=>r.json())
+    .then(data=>{
+        localStorage.setItem("user", JSON.stringify(data));
+        openDashboard(data);
+    })
+    .catch(()=>alert("Login failed"));
+}
+
+// ✅ OPEN DASHBOARD
+function openDashboard(user){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("signupBox").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    document.getElementById("welcomeUser").innerText =
